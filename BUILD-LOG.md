@@ -80,3 +80,10 @@ Independent review with Claude Code CLI, `--model opus` (this CLI version maps t
 - README: tighter opening, a short "What a judge should notice" section (outcome not SKU; deterministic published prices; per-origin consent and selective disclosure; runtime shop swap), and slightly clearer local-demo steps. Price facts are unchanged (€115→€95, Allied €95→€80, collect €90).
 - Hub microcopy: eyebrow is now "Outcome shopping on the open agentic web"; package-board label "After up to two concession rounds"; composed flag suffix "no single shop could sell this outcome alone" (the tested "Composed" prefix is unchanged). Locked test strings were left alone.
 - Re-run: OpenDeal **11/11**, Playwright **6/6**, `build_network` exit 0 (same Allied warning), `check_partner` OK. Hub landing screenshot refreshed as `m3-hub-landing.png`.
+
+## Live deployment (28 November 2026, Europe/Madrid)
+
+- Five free Cloudflare Pages projects (Direct Upload, production branch `main`, no custom domains or paid add-ons): `reloop-cedarwick`, `cedarwick-spoke-salvage`, `cedarwick-tuesday-workshop`, `cedarwick-river-runners`, `cedarwick-allied-cycles`.
+- `scripts/prepare-deploy.mjs` rewrites loopback origins into `pages-upload/` using `origins.production.json`; `npm run deploy` creates and uploads all five.
+- Production-only fix: each site's `_headers` had a specific `/<network>.network.json` rule on top of `/*.network.json`, so Pages sent `Access-Control-Allow-Origin: *, *` (invalid for browsers). The duplicate rules were removed; live headers now return a single `*`.
+- Live checks: OpenDeal **11/11**; `npm run verify:live` (CORS on public artefacts plus official `check_partner` against the HTTPS origins) passed; `npm run e2e:live` **3/3** (Saturday bicycle €115→€95 with no key, wow path pasting the Allied Pages URL → €80, receipt with policy hashes).

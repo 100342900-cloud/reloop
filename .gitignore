@@ -13,3 +13,6 @@ e2e/.server.pid
 !.env.example
 *.pem
 *.key
+
+# Generated production upload trees (rewritten origins)
+pages-upload/

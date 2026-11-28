@@ -1,0 +1,29 @@
+{
+  "sites": {
+    "hub": {
+      "id": "hub",
+      "project": "reloop-cedarwick",
+      "origin": "https://reloop-cedarwick.pages.dev"
+    },
+    "reuse": {
+      "id": "reuse",
+      "project": "cedarwick-spoke-salvage",
+      "origin": "https://cedarwick-spoke-salvage.pages.dev"
+    },
+    "repair": {
+      "id": "repair",
+      "project": "cedarwick-tuesday-workshop",
+      "origin": "https://cedarwick-tuesday-workshop.pages.dev"
+    },
+    "cargo": {
+      "id": "cargo",
+      "project": "cedarwick-river-runners",
+      "origin": "https://cedarwick-river-runners.pages.dev"
+    },
+    "ally": {
+      "id": "ally",
+      "project": "cedarwick-allied-cycles",
+      "origin": "https://cedarwick-allied-cycles.pages.dev"
+    }
+  }
+}

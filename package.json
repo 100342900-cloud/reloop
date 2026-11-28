@@ -11,7 +11,11 @@
     "copy:runtime": "node scripts/copy-runtime.mjs",
     "serve": "node scripts/serve-all.mjs",
     "e2e": "npx playwright test",
-    "shots": "npx playwright test e2e/screenshots.spec.mjs"
+    "shots": "npx playwright test e2e/screenshots.spec.mjs",
+    "prepare:deploy": "node scripts/prepare-deploy.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "verify:live": "node scripts/verify-live.mjs",
+    "e2e:live": "npx playwright test --config playwright.live.config.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"

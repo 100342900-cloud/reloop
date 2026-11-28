@@ -15,17 +15,17 @@ This is a synthetic demo: no real shops, no real payments. Every hold is a label
 
 ## Live demo
 
-The production demo will be hosted as **five separate origins** (one Cloudflare Pages project per site, free `*.pages.dev` hosts). GitHub Pages under a single account share one origin, so they cannot stand in for the shops.
+The production demo runs as **five separate origins**, one free Cloudflare Pages project per site. GitHub Pages under a single account share one origin, so they cannot stand in for independent shops.
 
 | Site | URL |
 | --- | --- |
-| RE:LOOP hub | _coming soon_ |
-| Spoke & Salvage | _coming soon_ |
-| Tuesday Workshop | _coming soon_ |
-| River Runners | _coming soon_ |
-| Allied Cycles | _coming soon_ |
+| RE:LOOP hub (start here) | https://reloop-cedarwick.pages.dev/ |
+| Spoke & Salvage | https://cedarwick-spoke-salvage.pages.dev/ |
+| Tuesday Workshop | https://cedarwick-tuesday-workshop.pages.dev/ |
+| River Runners | https://cedarwick-river-runners.pages.dev/ |
+| Allied Cycles (paste its URL for the wow path) | https://cedarwick-allied-cycles.pages.dev/ |
 
-Until those URLs are live, run the demo locally as below.
+Deployment steps are in [docs/deploy.md](docs/deploy.md) (`npm run deploy`, `npm run verify:live`, `npm run e2e:live`).
 
 ## Try it locally
 

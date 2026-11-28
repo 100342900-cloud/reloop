@@ -1,31 +1,51 @@
-# Cloudflare Pages / static host headers. Official CORS rule:
-# public agent artefacts and OpenDeal policies may be read from any origin.
+# Cloudflare Pages headers. Public agent artefacts and OpenDeal
+# policies may be read from any origin.
+
 /agent-manifest.json
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Accept, Content-Type
+  Content-Type: application/json
   Cache-Control: no-cache
 
 /*.network.json
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Accept, Content-Type
+  Content-Type: application/json
   Cache-Control: no-cache
 
 /links.json
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Accept, Content-Type
+  Content-Type: application/json
   Cache-Control: no-cache
 
 /agent-mcp.json
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Accept, Content-Type
+  Content-Type: application/json
   Cache-Control: no-cache
 
 /.well-known/*
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Accept, Content-Type
+  Content-Type: application/json
   Cache-Control: no-cache
 
 /policies/*
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Accept, Content-Type
+  Content-Type: application/json
+  Cache-Control: no-cache
+
+/allied_cycles
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Accept, Content-Type
+  Content-Type: application/json
   Cache-Control: no-cache
