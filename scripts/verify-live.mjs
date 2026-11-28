@@ -40,8 +40,8 @@ for (const [id, site] of Object.entries(local.sites)) {
   await fetchOk(`${base}/agent-manifest.json`, { wantCors: true });
   await fetchOk(`${base}/${site.network}.network.json`, { wantCors: true });
   await fetchOk(`${base}/${site.network}`, { wantCors: true });
-  const policy = await fetchOk(`${base}/policies/opendeal.json`, { wantCors: true });
   if (id !== "hub") {
+    const policy = await fetchOk(`${base}/policies/opendeal.json`, { wantCors: true });
     const body = await policy.json();
     if (body.origin !== base) {
       throw new Error(`${id} policy.origin is ${body.origin}, expected ${base}`);
@@ -73,4 +73,78 @@ for (const id of ["reuse", "repair", "cargo", "ally"]) {
   await runCheck(networkUrl(id), hub);
 }
 await runCheck(networkUrl("hub"), origin("reuse"));
+console.log("\nChecking live artefacts for leftover loopback hosts…");
+const FIRST_PARTY = [
+  "/",
+  "/styles.css",
+  "/assistant.css",
+  "/site.js",
+  "/agent-manifest.json",
+  "/links.json",
+  "/agent-mcp.json",
+  "/.well-known/nsdeploy.json",
+  "/.well-known/nsdeploy-agent.json",
+  "/favicon.svg",
+  "/favicon.ico",
+  "/apple-touch-icon.png",
+];
+const HUB_EXTRA = ["/ui.js", "/app.js", "/opendeal.js", "/site-actions.js", "/reloop_hub", "/reloop_hub.network.json", "/reloop_hub.hocon", "/bridge/action-bridge.html", "/og.png"];
+const SHOP_EXTRA = {
+  reuse: ["/spoke_and_salvage", "/spoke_and_salvage.network.json", "/policies/opendeal.json"],
+  repair: ["/tuesday_workshop", "/tuesday_workshop.network.json", "/policies/opendeal.json"],
+  cargo: ["/river_runners", "/river_runners.network.json", "/policies/opendeal.json"],
+  ally: ["/allied_cycles", "/allied_cycles.network.json", "/policies/opendeal.json"],
+};
+const loopWord = /127\.0\.0\.1|localhost/i;
+const loopSiteOrigin = /https?:\/\/(localhost|127\.0\.0\.1|\[::1\]):808[0-4]/i;
+const hits = [];
+
+async function fetchText(url) {
+  const response = await fetch(url, { headers: { Accept: "*/*", Origin: origin("hub") } });
+  const type = response.headers.get("content-type") || "";
+  const body = await response.arrayBuffer();
+  return { response, type, body: Buffer.from(body) };
+}
+
+for (const [id] of Object.entries(local.sites)) {
+  const base = origin(id);
+  const paths = [...FIRST_PARTY, ...(id === "hub" ? HUB_EXTRA : SHOP_EXTRA[id] || [])];
+  for (const pathName of paths) {
+    const url = `${base}${pathName}`;
+    const { response, type, body } = await fetchText(url);
+    if (!response.ok) {
+      // index.html may 301 to /; 404.html must exist. favicons must not be HTML.
+      if (pathName === "/index.html" && response.status === 404) continue;
+      throw new Error(`${url} → HTTP ${response.status}`);
+    }
+    if (/favicon\.(ico|svg)|apple-touch-icon|og\.png/.test(pathName)) {
+      if (/text\/html/i.test(type)) {
+        throw new Error(`${url} returned ${type}; expected an image, not the HTML fallback`);
+      }
+    }
+    const text = /image\/|octet-stream|font\//i.test(type) ? "" : body.toString("utf8");
+    if (!text) continue;
+    const isRuntime = pathName.startsWith("/runtime/");
+    if (loopSiteOrigin.test(text)) {
+      hits.push(`${url} still contains a loopback site origin`);
+    } else if (!isRuntime && loopWord.test(text)) {
+      hits.push(`${url} still mentions localhost or 127.0.0.1`);
+    }
+  }
+  // Official runtime: only our loopback *site origins* are forbidden
+  for (const runtimePath of ["/runtime/index.js", "/runtime/engine.js", "/runtime/byok.js", "/runtime/ui.js", "/runtime/sandbox-worker.js"]) {
+    const url = `${base}${runtimePath}`;
+    const { response, body } = await fetchText(url);
+    if (!response.ok) throw new Error(`${url} → HTTP ${response.status}`);
+    if (loopSiteOrigin.test(body.toString("utf8"))) {
+      hits.push(`${url} still contains a loopback site origin`);
+    }
+  }
+}
+if (hits.length) {
+  console.error(hits.map((h) => `  - ${h}`).join("\n"));
+  throw new Error(`Live origins still expose loopback hosts (${hits.length})`);
+}
+console.log("  No leftover loopback site origins on the five live sites.");
+
 console.log("\nLive validator checks passed.");

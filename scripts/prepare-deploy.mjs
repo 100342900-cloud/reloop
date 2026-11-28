@@ -110,10 +110,35 @@ for (const id of Object.keys(local.sites)) {
 }
 
 const leftovers = await leftoverLoopback(uploadRoot);
-const unexpected = leftovers.filter((file) => !file.includes("/runtime/"));
+const unexpected = leftovers.filter((file) => !file.includes(`${path.sep}runtime${path.sep}`) && !file.includes("/runtime/"));
 if (unexpected.length) {
-  console.warn("Warning: loopback URLs still present outside the official runtime:");
-  for (const file of unexpected) console.warn(`  - ${file}`);
-} else {
-  console.log("Site artefacts have no loopback origins. Official runtime examples (e.g. Ollama) may still mention localhost.");
+  console.error("Loopback URLs remain in production artefacts (outside the official runtime):");
+  for (const file of unexpected) console.error(`  - ${file}`);
+  process.exit(1);
 }
+
+const ourOriginRe = /https?:\/\/(localhost|127\.0\.0\.1|\[::1\]):808[0-4]/i;
+const ourOriginHits = [];
+async function leftoverOurOrigins(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name === ".git") continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      await leftoverOurOrigins(full);
+      continue;
+    }
+    const buf = await readFile(full);
+    if (!looksText(full, buf)) continue;
+    if (ourOriginRe.test(buf.toString("utf8"))) {
+      ourOriginHits.push(path.relative(uploadRoot, full));
+    }
+  }
+}
+await leftoverOurOrigins(uploadRoot);
+if (ourOriginHits.length) {
+  console.error("Loopback site origins (ports 8080–8084) remain after the production rewrite:");
+  for (const file of ourOriginHits) console.error(`  - ${file}`);
+  process.exit(1);
+}
+
+console.log("Site artefacts have no loopback site origins. Official runtime may still mention localhost for local LLM routers (Ollama), which is expected.");

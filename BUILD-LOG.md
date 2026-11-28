@@ -87,3 +87,10 @@ Independent review with Claude Code CLI, `--model opus` (this CLI version maps t
 - `scripts/prepare-deploy.mjs` rewrites loopback origins into `pages-upload/` using `origins.production.json`; `npm run deploy` creates and uploads all five.
 - Production-only fix: each site's `_headers` had a specific `/<network>.network.json` rule on top of `/*.network.json`, so Pages sent `Access-Control-Allow-Origin: *, *` (invalid for browsers). The duplicate rules were removed; live headers now return a single `*`.
 - Live checks: OpenDeal **11/11**; `npm run verify:live` (CORS on public artefacts plus official `check_partner` against the HTTPS origins) passed; `npm run e2e:live` **3/3** (Saturday bicycle €115→€95 with no key, wow path pasting the Allied Pages URL → €80, receipt with policy hashes).
+
+## Production polish (28 November 2026, Europe/Madrid)
+
+- `scripts/prepare-deploy.mjs` now fails the build if any production artefact outside the official runtime still contains loopback URLs, or if any file (including runtime) still contains a site origin on ports 8080–8084. Local files under `sites/` are unchanged, so `npm run serve` still uses loopback hosts.
+- `npm run verify:live` curls each live origin's HTML, first-party JS/JSON and published policies and fails if `localhost` or `127.0.0.1` remain, except official runtime mentions of local LLM routers such as Ollama.
+- Favicons (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) and a branded `404.html` were added to all five sites. The hub gained Open Graph / Twitter tags and `og.png` (1200×630). Shop "Back to RE:LOOP" links in HTML and 404 pages are rewritten to the live hub on deploy.
+

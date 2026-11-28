@@ -72,3 +72,30 @@ test("live receipt stores policy hashes after simulated holds", async ({ page })
     expect(policy.sha256).toMatch(/^[0-9a-f]{64}$/);
   }
 });
+
+test("live shops link Back to RE:LOOP at the Pages hub, not loopback", async ({ page, request }) => {
+  const shops = ["reuse", "repair", "cargo", "ally"].map((id) => String(production.sites[id].origin).replace(/\/$/, ""));
+  for (const origin of shops) {
+    await page.goto(`${origin}/`);
+    const back = page.getByRole("link", { name: /Back to RE:LOOP/i }).first();
+    await expect(back).toHaveAttribute("href", `${hub}/`);
+    const hrefs = await page.locator("a[href]").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")));
+    for (const href of hrefs) {
+      expect(href, `${origin} still has a loopback link`).not.toMatch(/127\.0\.0\.1|localhost/i);
+    }
+  }
+
+  for (const id of Object.keys(production.sites)) {
+    const origin = String(production.sites[id].origin).replace(/\/$/, "");
+    const favicon = await request.get(`${origin}/favicon.ico`);
+    expect(favicon.ok(), `${origin}/favicon.ico`).toBeTruthy();
+    expect(favicon.headers()["content-type"] || "").not.toMatch(/text\/html/i);
+    const svg = await request.get(`${origin}/favicon.svg`);
+    expect(svg.ok(), `${origin}/favicon.svg`).toBeTruthy();
+    expect(svg.headers()["content-type"] || "").toMatch(/svg|xml/i);
+  }
+
+  const og = await request.get(`${hub}/og.png`);
+  expect(og.ok()).toBeTruthy();
+  expect(og.headers()["content-type"] || "").toMatch(/image\/png/i);
+});
